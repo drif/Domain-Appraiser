@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Domain Appraiser</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            padding: 40px;
+            box-sizing: border-box;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            color: #1a73e8;
+            margin: 0;
+        }
+
+        header p {
+            font-size: 1.1em;
+            color: #5f6368;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        #domainInput {
+            flex-grow: 1;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1em;
+        }
+
+        #appraiseBtn {
+            padding: 15px 20px;
+            background-color: #1a73e8;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #appraiseBtn:hover {
+            background-color: #155ab6;
+        }
+
+        .result-section {
+            text-align: center;
+        }
+
+        .value h2 {
+            font-size: 1.5em;
+            color: #5f6368;
+            margin: 0 0 10px 0;
+        }
+
+        #domainValue {
+            font-size: 3em;
+            font-weight: bold;
+            color: #1a73e8;
+            margin: 0;
+        }
+
+        .reasoning {
+            margin-top: 30px;
+            text-align: left;
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 4px;
+        }
+
+        .reasoning h3 {
+            font-size: 1.2em;
+            color: #1a73e8;
+            margin-top: 0;
+        }
+
+        #domainReasoning {
+            font-size: 1em;
+            line-height: 1.6;
+            color: #3c4043;
+        }
+
+        #loading {
+            text-align: center;
+            padding: 20px;
+            font-size: 1.2em;
+            color: #5f6368;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Domain Appraiser</h1>
+            <p>Get an instant valuation of your domain name using AI.</p>
+        </header>
+        <main>
+            <div class="input-section">
+                <input type="text" id="domainInput" placeholder="Enter domain name (e.g., example.com)">
+                <button id="appraiseBtn">Appraise</button>
+            </div>
+            <div id="result" class="result-section" style="display: none;">
+                <div class="value">
+                    <h2>Estimated Value</h2>
+                    <p id="domainValue">$0</p>
+                </div>
+                <div class="reasoning">
+                    <h3>Valuation Factors</h3>
+                    <p id="domainReasoning"></p>
+                </div>
+            </div>
+            <div id="loading" style="display: none;">
+                <p>Appraising your domain...</p>
+            </div>
+        </main>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const domainInput = document.getElementById('domainInput');
+            const appraiseBtn = document.getElementById('appraiseBtn');
+            const resultDiv = document.getElementById('result');
+            const loadingDiv = document.getElementById('loading');
+            const domainValueP = document.getElementById('domainValue');
+            const domainReasoningP = document.getElementById('domainReasoning');
+
+            appraiseBtn.addEventListener('click', async () => {
+                const domain = domainInput.value.trim();
+                if (!domain) {
+                    alert('Please enter a domain name.');
+                    return;
+                }
+
+                // Show loading and hide previous results
+                loadingDiv.style.display = 'block';
+                resultDiv.style.display = 'none';
+
+                try {
+                    const response = await fetch('/appraise', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ domain })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+
+                    const data = await response.json();
+
+                    // Display results
+                    domainValueP.textContent = data.value;
+                    domainReasoningP.textContent = data.reasoning;
+                    resultDiv.style.display = 'block';
+
+                } catch (error) {
+                    console.error('Error appraising domain:', error);
+                    alert('Failed to appraise domain. Please check the console for more details.');
+                } finally {
+                    // Hide loading
+                    loadingDiv.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
